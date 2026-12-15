@@ -1,0 +1,665 @@
+/* ==========================================================================
+   EduTrack School ERP — Enterprise SaaS Theme (Bootstrap 5 + Custom CSS)
+   Palette: Deep Navy, Royal Blue, Subtle Purple Accents, Clean White Surfaces
+   ========================================================================== */
+
+:root {
+    --edu-navy-950: #070f26;
+    --edu-navy-900: #0b1638;
+    --edu-navy-800: #132554;
+    --edu-royal-600: #2563eb;
+    --edu-royal-700: #1d4ed8;
+    --edu-indigo-600: #4f46e5;
+    --edu-purple-500: #7c3aed;
+    --edu-bg: #f4f7fc;
+    --edu-surface: #ffffff;
+    --edu-border: #e2e8f0;
+    --edu-text: #0f172a;
+    --edu-muted: #64748b;
+    --edu-success: #059669;
+    --edu-warning: #d97706;
+    --edu-danger: #dc2626;
+    --edu-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --edu-shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    --edu-shadow-lg: 0 20px 45px -12px rgba(15, 23, 42, 0.14);
+    --edu-radius: 16px;
+    --edu-sidebar-width: 272px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--edu-bg);
+    color: var(--edu-text);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+/* Visible accessible keyboard focus */
+:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.55);
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   App Shell & Responsive Sidebar
+   ========================================================================== */
+
+.edu-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.edu-sidebar {
+    width: var(--edu-sidebar-width);
+    background: linear-gradient(180deg, var(--edu-navy-950) 0%, var(--edu-navy-900) 58%, #162356 100%);
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    inset-block: 0;
+    left: 0;
+    z-index: 1040;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+
+.edu-sidebar-brand {
+    padding: 1.35rem 1.35rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.edu-brand-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--edu-royal-600), var(--edu-purple-500));
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.1rem;
+    box-shadow: 0 8px 18px rgba(79, 70, 229, 0.45);
+}
+
+.edu-school-pill {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 0.7rem 0.9rem;
+    margin: 1rem 1rem 0.5rem;
+    backdrop-filter: blur(8px);
+}
+
+.edu-nav {
+    padding: 0.75rem 0.85rem;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.edu-nav-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: #94a3b8;
+    padding: 0.75rem 0.75rem 0.35rem;
+    font-weight: 700;
+}
+
+.edu-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.72rem 0.9rem;
+    border-radius: 11px;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.92rem;
+    margin-bottom: 0.25rem;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.edu-nav-link:hover {
+    background: rgba(255, 255, 255, 0.09);
+    color: #ffffff;
+    transform: translateX(3px);
+}
+
+.edu-nav-link.active {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.95), rgba(124, 58, 237, 0.85));
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+}
+
+.edu-sidebar-footer {
+    padding: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(7, 15, 38, 0.45);
+}
+
+.edu-main {
+    flex: 1;
+    margin-left: var(--edu-sidebar-width);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.edu-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--edu-border);
+    padding: 0.85rem 1.75rem;
+}
+
+.edu-content {
+    padding: 1.75rem;
+    flex: 1;
+    animation: eduPageEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.edu-sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 15, 38, 0.55);
+    backdrop-filter: blur(3px);
+    z-index: 1035;
+}
+
+@media (max-width: 991.98px) {
+    .edu-sidebar {
+        transform: translateX(-100%);
+    }
+
+    .edu-sidebar.open {
+        transform: translateX(0);
+        box-shadow: var(--edu-shadow-lg);
+    }
+
+    .edu-sidebar-backdrop.show {
+        display: block;
+    }
+
+    .edu-main {
+        margin-left: 0;
+    }
+
+    .edu-content {
+        padding: 1.15rem;
+    }
+
+    .edu-topbar {
+        padding: 0.75rem 1.15rem;
+    }
+}
+
+/* ==========================================================================
+   Cards, 3D Subtle Depth & Micro-Interactions
+   ========================================================================== */
+
+.edu-card {
+    background: var(--edu-surface);
+    border: 1px solid var(--edu-border);
+    border-radius: var(--edu-radius);
+    box-shadow: var(--edu-shadow-sm);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
+.edu-card-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--edu-shadow-md);
+    border-color: rgba(37, 99, 235, 0.25);
+}
+
+.edu-stat-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #ffffff 0%, #fafcff 100%);
+    border: 1px solid var(--edu-border);
+    border-radius: var(--edu-radius);
+    padding: 1.35rem;
+    box-shadow: var(--edu-shadow-sm);
+    transform-style: preserve-3d;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease;
+    animation: eduCardRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.edu-stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 18px 34px -10px rgba(37, 99, 235, 0.16);
+}
+
+.edu-stat-card::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--edu-royal-600), var(--edu-purple-500));
+    opacity: 0.85;
+}
+
+.edu-stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-size: 1.25rem;
+}
+
+.edu-btn {
+    border-radius: 10px;
+    font-weight: 600;
+    transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.edu-btn:hover {
+    transform: translateY(-1px);
+}
+
+.edu-btn:active {
+    transform: translateY(0) scale(0.985);
+}
+
+.btn-edu-primary {
+    background: linear-gradient(135deg, var(--edu-royal-600), var(--edu-indigo-600));
+    border: none;
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.26);
+}
+
+.btn-edu-primary:hover {
+    background: linear-gradient(135deg, var(--edu-royal-700), var(--edu-purple-500));
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.32);
+}
+
+/* ==========================================================================
+   Animated Status Badges & Side-by-Side Comparison
+   ========================================================================== */
+
+.edu-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.36rem 0.72rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.edu-badge-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.badge-status-present,
+.badge-status-approved {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+.badge-status-present .edu-badge-dot,
+.badge-status-approved .edu-badge-dot {
+    background: #10b981;
+}
+
+.badge-status-absent,
+.badge-status-rejected {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.badge-status-absent .edu-badge-dot,
+.badge-status-rejected .edu-badge-dot {
+    background: #ef4444;
+}
+
+.badge-status-late,
+.badge-status-pending {
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+.badge-status-late .edu-badge-dot,
+.badge-status-pending .edu-badge-dot {
+    background: #f59e0b;
+    animation: eduPulseDot 1.8s infinite;
+}
+
+.edu-status-compare {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+}
+
+.edu-status-box {
+    flex: 1;
+    min-width: 145px;
+    border: 1px solid var(--edu-border);
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+    background: #f8fafc;
+}
+
+/* ==========================================================================
+   Tables & Empty States
+   ========================================================================== */
+
+.edu-table th {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--edu-muted);
+    font-weight: 700;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--edu-border);
+    padding: 0.85rem 1rem;
+}
+
+.edu-table td {
+    padding: 0.92rem 1rem;
+    vertical-align: middle;
+    border-color: #f1f5f9;
+}
+
+.edu-table tbody tr {
+    transition: background-color 0.16s ease;
+}
+
+.edu-table tbody tr:hover {
+    background-color: #f8fbff;
+}
+
+.edu-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #dbeafe, #ede9fe);
+    color: var(--edu-navy-800);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 0.84rem;
+    flex-shrink: 0;
+}
+
+.edu-empty-state {
+    padding: 3rem 1.5rem;
+    text-align: center;
+}
+
+/* ==========================================================================
+   Login Page — Glassmorphism + Floating CSS 3D Geometric Visuals
+   ========================================================================== */
+
+.edu-auth-wrapper {
+    min-height: 100vh;
+    background: radial-gradient(circle at 15% 20%, rgba(37, 99, 235, 0.25), transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(124, 58, 237, 0.26), transparent 42%),
+                linear-gradient(135deg, #070f26 0%, #0f1d45 55%, #19265c 100%);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    padding: 2rem 1rem;
+}
+
+.edu-3d-stage {
+    position: relative;
+    perspective: 1100px;
+    min-height: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.edu-3d-cluster {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    transform-style: preserve-3d;
+    transition: transform 0.25s ease-out;
+}
+
+.edu-3d-prism {
+    position: absolute;
+    inset: 42px;
+    border-radius: 28px;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.34), rgba(124, 58, 237, 0.28));
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    transform: rotateX(16deg) rotateY(-20deg) translateZ(24px);
+    animation: eduFloat3D 7s ease-in-out infinite;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.4rem;
+    color: #fff;
+}
+
+.edu-3d-ring {
+    position: absolute;
+    inset: 10px;
+    border-radius: 36px;
+    border: 2px solid rgba(96, 165, 250, 0.32);
+    transform: rotateX(58deg) rotateZ(24deg) translateZ(-30px);
+    animation: eduOrbit3D 14s linear infinite;
+}
+
+.edu-3d-cube-sm {
+    position: absolute;
+    width: 72px;
+    height: 72px;
+    right: -10px;
+    top: 22px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.45), rgba(37, 99, 235, 0.45));
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    backdrop-filter: blur(10px);
+    transform: translateZ(65px) rotate(-12deg);
+    animation: eduFloatSecondary 5.5s ease-in-out infinite;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 1.5rem;
+}
+
+.edu-3d-pill-sm {
+    position: absolute;
+    left: -16px;
+    bottom: 26px;
+    padding: 0.65rem 1rem;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(12px);
+    color: #e2e8f0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transform: translateZ(78px);
+    animation: eduFloatSecondary 6.5s ease-in-out infinite reverse;
+}
+
+.edu-glass-card {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 22px;
+    box-shadow: 0 30px 60px -15px rgba(2, 6, 23, 0.55);
+}
+
+.edu-demo-btn {
+    border: 1px solid var(--edu-border);
+    border-radius: 12px;
+    background: #f8fafc;
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+    transition: all 0.18s ease;
+    cursor: pointer;
+}
+
+.edu-demo-btn:hover {
+    background: #eff6ff;
+    border-color: var(--edu-royal-600);
+    transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   Approval Success Checkmark & Toast Animations
+   ========================================================================== */
+
+.edu-decision-banner {
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    animation: eduPopIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.edu-check-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-size: 1.35rem;
+    animation: eduScaleBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Loading skeleton shimmer */
+.edu-skeleton {
+    height: 16px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+    background-size: 200% 100%;
+    animation: eduShimmer 1.4s infinite;
+}
+
+/* ==========================================================================
+   Keyframes & Reduced Motion Accessibility
+   ========================================================================== */
+
+@keyframes eduPageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes eduCardRise {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes eduFloat3D {
+    0%, 100% {
+        transform: rotateX(16deg) rotateY(-20deg) translateZ(24px) translateY(0);
+    }
+    50% {
+        transform: rotateX(20deg) rotateY(-14deg) translateZ(34px) translateY(-10px);
+    }
+}
+
+@keyframes eduFloatSecondary {
+    0%, 100% {
+        transform: translateZ(65px) translateY(0);
+    }
+    50% {
+        transform: translateZ(75px) translateY(-9px);
+    }
+}
+
+@keyframes eduOrbit3D {
+    from {
+        transform: rotateX(58deg) rotateZ(0deg) translateZ(-30px);
+    }
+    to {
+        transform: rotateX(58deg) rotateZ(360deg) translateZ(-30px);
+    }
+}
+
+@keyframes eduPulseDot {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.45);
+        opacity: 0.55;
+    }
+}
+
+@keyframes eduPopIn {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes eduScaleBounce {
+    0% {
+        transform: scale(0.3);
+    }
+    70% {
+        transform: scale(1.12);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes eduShimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
