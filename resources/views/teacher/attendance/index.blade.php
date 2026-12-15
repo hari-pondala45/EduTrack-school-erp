@@ -5,9 +5,14 @@
 @section('page-subtitle', 'View students and daily attendance for your assigned classes')
 
 @section('topbar-actions')
-    <a href="{{ route('teacher.corrections.create') }}" class="btn btn-edu-primary btn-sm edu-btn px-3">
-        <i class="bi bi-pencil-square me-1"></i> Submit Correction
-    </a>
+    <div class="d-flex gap-2">
+        <a href="{{ route('teacher.attendance.mark') }}" class="btn btn-light border btn-sm edu-btn px-3">
+            <i class="bi bi-check2-square me-1"></i> Mark Daily Attendance
+        </a>
+        <a href="{{ route('teacher.corrections.create') }}" class="btn btn-edu-primary btn-sm edu-btn px-3">
+            <i class="bi bi-pencil-square me-1"></i> Submit Correction
+        </a>
+    </div>
 @endsection
 
 @section('content')

@@ -62,9 +62,13 @@
                     <i class="bi bi-grid-1x2-fill"></i>
                     <span>Dashboard</span>
                 </a>
-                <a href="{{ route('teacher.attendance.index') }}" class="edu-nav-link {{ request()->routeIs('teacher.attendance.*') ? 'active' : '' }}">
+                <a href="{{ route('teacher.attendance.index') }}" class="edu-nav-link {{ request()->routeIs('teacher.attendance.index') ? 'active' : '' }}">
                     <i class="bi bi-calendar2-check-fill"></i>
                     <span>Class Attendance</span>
+                </a>
+                <a href="{{ route('teacher.attendance.mark') }}" class="edu-nav-link {{ request()->routeIs('teacher.attendance.mark') ? 'active' : '' }}">
+                    <i class="bi bi-check2-square"></i>
+                    <span>Mark Attendance</span>
                 </a>
                 <a href="{{ route('teacher.corrections.create') }}" class="edu-nav-link {{ request()->routeIs('teacher.corrections.create') ? 'active' : '' }}">
                     <i class="bi bi-pencil-square"></i>
@@ -74,11 +78,20 @@
                     <i class="bi bi-clock-history"></i>
                     <span>My Requests</span>
                 </a>
+                <div class="edu-nav-label">AI Intelligence</div>
+                <a href="{{ route('ai.index') }}" class="edu-nav-link {{ request()->routeIs('ai.*') ? 'active' : '' }}">
+                    <i class="bi bi-robot"></i>
+                    <span>AI Outreach &amp; Marks</span>
+                </a>
             @elseif($authUser?->isPrincipal())
                 <div class="edu-nav-label">Principal Governance</div>
                 <a href="{{ route('principal.dashboard') }}" class="edu-nav-link {{ request()->routeIs('principal.dashboard') ? 'active' : '' }}">
                     <i class="bi bi-speedometer2"></i>
                     <span>Overview Dashboard</span>
+                </a>
+                <a href="{{ route('principal.attendance.index') }}" class="edu-nav-link {{ request()->routeIs('principal.attendance.*') ? 'active' : '' }}">
+                    <i class="bi bi-calendar2-week-fill"></i>
+                    <span>Daily Attendance</span>
                 </a>
                 <a href="{{ route('principal.requests.index') }}" class="edu-nav-link {{ request()->routeIs('principal.requests.*') ? 'active' : '' }}">
                     <i class="bi bi-inboxes-fill"></i>
@@ -87,6 +100,11 @@
                 <a href="{{ route('principal.audit.index') }}" class="edu-nav-link {{ request()->routeIs('principal.audit.*') ? 'active' : '' }}">
                     <i class="bi bi-shield-check"></i>
                     <span>Audit History</span>
+                </a>
+                <div class="edu-nav-label">AI Intelligence</div>
+                <a href="{{ route('ai.index') }}" class="edu-nav-link {{ request()->routeIs('ai.*') ? 'active' : '' }}">
+                    <i class="bi bi-robot"></i>
+                    <span>AI Outreach &amp; Marks</span>
                 </a>
             @endif
         </nav>
@@ -154,6 +172,58 @@
         </main>
     </div>
 </div>
+
+@stack('modals')
+
+@if($authUser)
+    <!-- Floating EduTrack AI Chat & Voice Copilot -->
+    <button type="button" id="eduAiFab" class="edu-ai-fab" aria-label="Open EduTrack AI Chat and Voice Assistant" title="EduTrack AI Chat & Voice">
+        <i class="bi bi-stars fs-5"></i>
+        <span class="d-none d-sm-inline">AI Voice</span>
+    </button>
+
+    <div id="eduAiPanel" class="edu-ai-panel d-none" role="dialog" aria-label="EduTrack AI Copilot" data-query-url="{{ route('ai.query') }}">
+        <div class="edu-ai-panel-header d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+                <span class="edu-ai-orb"><i class="bi bi-robot"></i></span>
+                <div>
+                    <div class="fw-bold small text-white">EduTrack AI Copilot</div>
+                    <div class="text-white-50" style="font-size: 0.7rem;">Chat &amp; Voice · School Scoped</div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+                <button type="button" id="eduAiSpeakToggle" class="btn btn-sm btn-outline-light border-0" title="Toggle voice readout">
+                    <i class="bi bi-volume-up-fill"></i>
+                </button>
+                <button type="button" id="eduAiClose" class="btn btn-sm btn-outline-light border-0" aria-label="Close AI Copilot">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="eduAiMessages" class="edu-ai-messages">
+            <div class="edu-ai-bubble edu-ai-bubble-bot">
+                <div class="fw-semibold mb-1">Hi {{ $authUser->name }}!</div>
+                <div class="small">Tap the <strong>Mic</strong> and say <em>"Give me student details"</em> or <em>"Who is absent today?"</em>, or type below.</div>
+                <div class="d-flex flex-wrap gap-1 mt-2">
+                    <button type="button" class="btn btn-xs btn-light border js-ai-quick" data-query="Who is absent today?">Who is absent?</button>
+                    <button type="button" class="btn btn-xs btn-light border js-ai-quick" data-query="Show pending requests">Pending requests</button>
+                    <button type="button" class="btn btn-xs btn-light border js-ai-quick" data-query="Show attendance marks">Marks overview</button>
+                </div>
+            </div>
+        </div>
+
+        <form id="eduAiForm" class="edu-ai-input-bar">
+            <button type="button" id="eduAiMicBtn" class="btn btn-light border edu-ai-mic-btn" title="Tap to speak">
+                <i class="bi bi-mic-fill"></i>
+            </button>
+            <input type="text" id="eduAiInput" class="form-control form-control-sm" placeholder="Ask about a student, marks, or absentees..." autocomplete="off">
+            <button type="submit" class="btn btn-edu-primary btn-sm px-3" aria-label="Send query">
+                <i class="bi bi-send-fill"></i>
+            </button>
+        </form>
+    </div>
+@endif
 
 <!-- Toast Notification Container -->
 <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">

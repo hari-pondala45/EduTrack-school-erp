@@ -185,6 +185,7 @@
 </div>
 
 @if($correctionRequest->isPending())
+@push('modals')
     <!-- Approve Confirmation Modal -->
     <div class="modal fade" id="approveModal" tabindex="-1" aria-labelledby="approveModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
@@ -249,5 +250,6 @@
             </div>
         </div>
     </div>
+@endpush
 @endif
 @endsection

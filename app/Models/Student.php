@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['school_id', 'class_id', 'admission_number', 'name'])]
+#[Fillable(['school_id', 'class_id', 'admission_number', 'name', 'parent_name', 'parent_phone'])]
 class Student extends Model
 {
     use HasFactory;
@@ -44,6 +44,35 @@ class Student extends Model
     public function correctionRequests(): HasMany
     {
         return $this->hasMany(CorrectionRequest::class);
+    }
+
+    /**
+     * @return HasMany<StudentMark, $this>
+     */
+    public function marks(): HasMany
+    {
+        return $this->hasMany(StudentMark::class);
+    }
+
+    /**
+     * @return HasMany<AiOutreachLog, $this>
+     */
+    public function outreachLogs(): HasMany
+    {
+        return $this->hasMany(AiOutreachLog::class);
+    }
+
+    public function averageMarksPercentage(): float
+    {
+        $marks = $this->relationLoaded('marks') ? $this->marks : $this->marks()->get();
+        if ($marks->isEmpty()) {
+            return 0.0;
+        }
+
+        $obtained = $marks->sum('marks_obtained');
+        $max = $marks->sum('max_marks');
+
+        return $max > 0 ? round(($obtained / $max) * 100, 1) : 0.0;
     }
 
     /**

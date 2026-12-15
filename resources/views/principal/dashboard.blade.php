@@ -5,9 +5,14 @@
 @section('page-subtitle', 'School-wide attendance correction overview, approval queue & audit metrics')
 
 @section('topbar-actions')
-    <a href="{{ route('principal.requests.index', ['status' => 'Pending']) }}" class="btn btn-edu-primary btn-sm edu-btn px-3">
-        <i class="bi bi-inboxes me-1"></i> Review Pending ({{ $pendingCount }})
-    </a>
+    <div class="d-flex gap-2">
+        <a href="{{ route('principal.attendance.index') }}" class="btn btn-light border btn-sm edu-btn px-3">
+            <i class="bi bi-calendar2-week me-1"></i> Today's Attendance
+        </a>
+        <a href="{{ route('principal.requests.index', ['status' => 'Pending']) }}" class="btn btn-edu-primary btn-sm edu-btn px-3">
+            <i class="bi bi-inboxes me-1"></i> Review Pending ({{ $pendingCount }})
+        </a>
+    </div>
 @endsection
 
 @section('content')
