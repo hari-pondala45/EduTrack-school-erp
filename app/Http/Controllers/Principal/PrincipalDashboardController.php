@@ -20,23 +20,31 @@ class PrincipalDashboardController extends Controller
         $principal = $request->user();
         $schoolId = (int) $principal->school_id;
 
-        $requestBase = CorrectionRequest::forSchool($schoolId);
+        $requestCounts = CorrectionRequest::forSchool($schoolId)
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
 
-        $pendingCount = (clone $requestBase)->where('status', CorrectionStatus::Pending)->count();
-        $approvedCount = (clone $requestBase)->where('status', CorrectionStatus::Approved)->count();
-        $rejectedCount = (clone $requestBase)->where('status', CorrectionStatus::Rejected)->count();
-        $totalRequests = (clone $requestBase)->count();
+        $pendingCount = (int) ($requestCounts[CorrectionStatus::Pending->value] ?? 0);
+        $approvedCount = (int) ($requestCounts[CorrectionStatus::Approved->value] ?? 0);
+        $rejectedCount = (int) ($requestCounts[CorrectionStatus::Rejected->value] ?? 0);
+        $totalRequests = $pendingCount + $approvedCount + $rejectedCount;
 
         $totalStudents = Student::forSchool($schoolId)->count();
         $totalClasses = SchoolClass::forSchool($schoolId)->count();
 
+        $attendanceCounts = Attendance::forSchool($schoolId)
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
         $attendanceSummary = [
-            'Present' => Attendance::forSchool($schoolId)->where('status', AttendanceStatus::Present)->count(),
-            'Absent' => Attendance::forSchool($schoolId)->where('status', AttendanceStatus::Absent)->count(),
-            'Late' => Attendance::forSchool($schoolId)->where('status', AttendanceStatus::Late)->count(),
+            'Present' => (int) ($attendanceCounts[AttendanceStatus::Present->value] ?? 0),
+            'Absent' => (int) ($attendanceCounts[AttendanceStatus::Absent->value] ?? 0),
+            'Late' => (int) ($attendanceCounts[AttendanceStatus::Late->value] ?? 0),
         ];
 
-        $pendingQueue = (clone $requestBase)
+        $pendingQueue = CorrectionRequest::forSchool($schoolId)
             ->where('status', CorrectionStatus::Pending)
             ->with(['student', 'schoolClass', 'teacher', 'attendance'])
             ->oldest('requested_at')

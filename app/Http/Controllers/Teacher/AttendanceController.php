@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Teacher;
 
 use App\Enums\AttendanceStatus;
 use App\Enums\CorrectionStatus;
+use App\Exceptions\AttendanceCorrectionException;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Student;
+use App\Services\AttendanceCorrectionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,6 +18,10 @@ use Illuminate\View\View;
 
 class AttendanceController extends Controller
 {
+    public function __construct(
+        private readonly AttendanceCorrectionService $correctionService,
+    ) {}
+
     public function index(Request $request): View
     {
         $teacher = $request->user();
@@ -162,6 +168,7 @@ class AttendanceController extends Controller
             $existingAttendance = Attendance::forSchool($schoolId)
                 ->where('class_id', $selectedClassId)
                 ->whereDate('attendance_date', $selectedDate)
+                ->with(['correctionRequests' => fn ($q) => $q->where('school_id', $schoolId)->where('status', CorrectionStatus::Pending)])
                 ->get()
                 ->keyBy('student_id');
         }
@@ -186,6 +193,8 @@ class AttendanceController extends Controller
             'attendance_date' => ['required', 'date'],
             'statuses' => ['required', 'array', 'min:1'],
             'statuses.*' => ['required', Rule::enum(AttendanceStatus::class)],
+            'reasons' => ['nullable', 'array'],
+            'reasons.*' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $classId = (int) $validated['class_id'];
@@ -200,44 +209,94 @@ class AttendanceController extends Controller
             ->map(fn ($id): int => (int) $id)
             ->all();
 
+        $reasons = $validated['reasons'] ?? [];
+        $existingRecords = Attendance::forSchool($schoolId)
+            ->where('class_id', $classId)
+            ->whereDate('attendance_date', $date)
+            ->get()
+            ->keyBy('student_id');
+
         $createdCount = 0;
-        $skippedCount = 0;
+        $correctionCount = 0;
+        $validationErrors = [];
 
-        DB::transaction(function () use ($schoolId, $classId, $date, $validated, $studentIds, &$createdCount, &$skippedCount): void {
-            foreach ($validated['statuses'] as $studentId => $statusValue) {
-                $sid = (int) $studentId;
-                if (! in_array($sid, $studentIds, true)) {
-                    abort(403, 'Student does not belong to your assigned class.');
-                }
-
-                $exists = Attendance::forSchool($schoolId)
-                    ->where('student_id', $sid)
-                    ->whereDate('attendance_date', $date)
-                    ->exists();
-
-                if ($exists) {
-                    $skippedCount++;
-
-                    continue;
-                }
-
-                Attendance::create([
-                    'school_id' => $schoolId,
-                    'class_id' => $classId,
-                    'student_id' => $sid,
-                    'attendance_date' => $date,
-                    'status' => $statusValue,
-                ]);
-                $createdCount++;
+        foreach ($validated['statuses'] as $studentId => $statusValue) {
+            $sid = (int) $studentId;
+            if (! in_array($sid, $studentIds, true)) {
+                abort(403, 'Student does not belong to your assigned class.');
             }
-        });
 
-        $message = $createdCount > 0
-            ? "Saved attendance for {$createdCount} student(s) on {$date}."
-            : "Attendance for {$date} was already recorded.";
+            /** @var Attendance|null $existing */
+            $existing = $existingRecords->get($sid);
+            if ($existing === null) {
+                continue;
+            }
 
-        if ($skippedCount > 0 && $createdCount > 0) {
-            $message .= " ({$skippedCount} existing record(s) preserved — use Correction Request to modify them.)";
+            if ($existing->status->value !== $statusValue) {
+                $reasonText = trim((string) ($reasons[$sid] ?? ''));
+                if ($reasonText === '') {
+                    $validationErrors["reasons.{$sid}"] = 'Please enter a reason for modifying an already-recorded attendance status (sent to Principal for approval).';
+                }
+            }
+        }
+
+        if ($validationErrors !== []) {
+            return back()->withInput()->withErrors($validationErrors);
+        }
+
+        try {
+            DB::transaction(function () use ($teacher, $schoolId, $classId, $date, $validated, $reasons, $existingRecords, &$createdCount, &$correctionCount): void {
+                foreach ($validated['statuses'] as $studentId => $statusValue) {
+                    $sid = (int) $studentId;
+                    /** @var Attendance|null $existing */
+                    $existing = $existingRecords->get($sid);
+
+                    if ($existing === null) {
+                        Attendance::create([
+                            'school_id' => $schoolId,
+                            'class_id' => $classId,
+                            'student_id' => $sid,
+                            'attendance_date' => $date,
+                            'status' => $statusValue,
+                        ]);
+                        $createdCount++;
+
+                        continue;
+                    }
+
+                    if ($existing->status->value !== $statusValue) {
+                        $this->correctionService->submitRequest(
+                            teacher: $teacher,
+                            classId: $classId,
+                            studentId: $sid,
+                            attendanceDate: $date,
+                            proposedStatus: AttendanceStatus::from((string) $statusValue),
+                            reason: (string) ($reasons[$sid] ?? ''),
+                        );
+                        $correctionCount++;
+                    }
+                }
+            });
+        } catch (AttendanceCorrectionException $exception) {
+            return back()->withInput()->with('error', $exception->getMessage());
+        }
+
+        $parts = [];
+        if ($createdCount > 0) {
+            $parts[] = "Saved new attendance for {$createdCount} student(s) on {$date}";
+        }
+        if ($correctionCount > 0) {
+            $parts[] = "Submitted {$correctionCount} status change(s) to the Principal Approval Queue";
+        }
+
+        $message = $parts !== []
+            ? implode('. ', $parts).'.'
+            : "No changes detected for {$date}.";
+
+        if ($correctionCount > 0 && $createdCount === 0) {
+            return redirect()
+                ->route('teacher.corrections.index')
+                ->with('success', $message);
         }
 
         return redirect()

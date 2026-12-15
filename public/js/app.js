@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const duration = 650;
+        const duration = 220;
         const start = performance.now();
         const step = (now) => {
             const progress = Math.min((now - start) / duration, 1);

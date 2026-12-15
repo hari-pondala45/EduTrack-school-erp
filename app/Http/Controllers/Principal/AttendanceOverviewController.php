@@ -34,11 +34,20 @@ class AttendanceOverviewController extends Controller
             ->whereDate('attendance_date', $selectedDate)
             ->when($selectedClassId !== null, fn ($q) => $q->where('class_id', $selectedClassId));
 
+        $statusCounts = (clone $summaryBase)
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $present = (int) ($statusCounts[AttendanceStatus::Present->value] ?? 0);
+        $absent = (int) ($statusCounts[AttendanceStatus::Absent->value] ?? 0);
+        $late = (int) ($statusCounts[AttendanceStatus::Late->value] ?? 0);
+
         $counts = [
-            'All' => (clone $summaryBase)->count(),
-            'Present' => (clone $summaryBase)->where('status', AttendanceStatus::Present)->count(),
-            'Absent' => (clone $summaryBase)->where('status', AttendanceStatus::Absent)->count(),
-            'Late' => (clone $summaryBase)->where('status', AttendanceStatus::Late)->count(),
+            'All' => $present + $absent + $late,
+            'Present' => $present,
+            'Absent' => $absent,
+            'Late' => $late,
         ];
 
         $records = (clone $summaryBase)

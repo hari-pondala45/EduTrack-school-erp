@@ -69,6 +69,38 @@ class DailyAttendanceAndAiTest extends TestCase
         $this->assertSame(AttendanceStatus::Absent, $fixture['attendanceA1']->status);
     }
 
+    public function test_modifying_existing_tick_on_mark_sheet_with_reason_queues_principal_approval(): void
+    {
+        $fixture = $this->seedSchoolFixture();
+        $existingDate = $fixture['attendanceA1']->attendance_date->toDateString();
+
+        $this->actingAs($fixture['teacherA1'])
+            ->post(route('teacher.attendance.storeDaily'), [
+                'class_id' => $fixture['classA1']->id,
+                'attendance_date' => $existingDate,
+                'statuses' => [
+                    $fixture['studentA1']->id => AttendanceStatus::Present->value,
+                ],
+                'reasons' => [
+                    $fixture['studentA1']->id => 'Updated on attendance sheet: student arrived on time.',
+                ],
+            ])
+            ->assertRedirect(route('teacher.corrections.index'));
+
+        $this->assertDatabaseHas('correction_requests', [
+            'school_id' => $fixture['schoolA']->id,
+            'attendance_id' => $fixture['attendanceA1']->id,
+            'current_status' => AttendanceStatus::Absent->value,
+            'proposed_status' => AttendanceStatus::Present->value,
+        ]);
+
+        // Principal immediately sees it in the Approval Queue
+        $this->actingAs($fixture['principalA'])
+            ->get(route('principal.requests.index'))
+            ->assertOk()
+            ->assertSee($fixture['studentA1']->name);
+    }
+
     public function test_principal_can_view_daily_attendance_and_filter_absent_students_within_school(): void
     {
         $fixture = $this->seedSchoolFixture();

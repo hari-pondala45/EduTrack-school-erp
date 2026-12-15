@@ -55,11 +55,20 @@ class ApprovalController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        $statusCounts = CorrectionRequest::forSchool($schoolId)
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $pending = (int) ($statusCounts[CorrectionStatus::Pending->value] ?? 0);
+        $approved = (int) ($statusCounts[CorrectionStatus::Approved->value] ?? 0);
+        $rejected = (int) ($statusCounts[CorrectionStatus::Rejected->value] ?? 0);
+
         $counts = [
-            'All' => CorrectionRequest::forSchool($schoolId)->count(),
-            'Pending' => CorrectionRequest::forSchool($schoolId)->where('status', CorrectionStatus::Pending)->count(),
-            'Approved' => CorrectionRequest::forSchool($schoolId)->where('status', CorrectionStatus::Approved)->count(),
-            'Rejected' => CorrectionRequest::forSchool($schoolId)->where('status', CorrectionStatus::Rejected)->count(),
+            'All' => $pending + $approved + $rejected,
+            'Pending' => $pending,
+            'Approved' => $approved,
+            'Rejected' => $rejected,
         ];
 
         return view('principal.requests.index', [

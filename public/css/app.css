@@ -154,8 +154,7 @@ body {
     position: sticky;
     top: 0;
     z-index: 1020;
-    background: rgba(255, 255, 255, 0.86);
-    backdrop-filter: blur(12px);
+    background: rgba(255, 255, 255, 0.98);
     border-bottom: 1px solid var(--edu-border);
     padding: 0.85rem 1.75rem;
 }
@@ -163,7 +162,6 @@ body {
 .edu-content {
     padding: 1.75rem;
     flex: 1;
-    animation: eduPageEnter 0.35s ease;
 }
 
 .edu-sidebar-backdrop {
@@ -228,9 +226,8 @@ body {
     border-radius: var(--edu-radius);
     padding: 1.35rem;
     box-shadow: var(--edu-shadow-sm);
-    transform-style: preserve-3d;
-    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease;
-    animation: eduCardRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    animation: eduCardRise 0.22s ease-out both;
 }
 
 .edu-stat-card:hover {

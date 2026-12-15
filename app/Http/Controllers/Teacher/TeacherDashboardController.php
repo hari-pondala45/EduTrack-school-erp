@@ -30,36 +30,46 @@ class TeacherDashboardController extends Controller
             ->whereIn('class_id', $assignedClassIds)
             ->count();
 
-        $totalAttendanceRecords = Attendance::forSchool($schoolId)
-            ->whereIn('class_id', $assignedClassIds)
-            ->count();
+        $requestCounts = CorrectionRequest::forSchool($schoolId)
+            ->where('teacher_id', $teacher->id)
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
 
-        $requestBase = CorrectionRequest::forSchool($schoolId)
-            ->where('teacher_id', $teacher->id);
-
-        $pendingRequests = (clone $requestBase)->where('status', CorrectionStatus::Pending)->count();
-        $approvedRequests = (clone $requestBase)->where('status', CorrectionStatus::Approved)->count();
-        $rejectedRequests = (clone $requestBase)->where('status', CorrectionStatus::Rejected)->count();
+        $pendingRequests = (int) ($requestCounts[CorrectionStatus::Pending->value] ?? 0);
+        $approvedRequests = (int) ($requestCounts[CorrectionStatus::Approved->value] ?? 0);
+        $rejectedRequests = (int) ($requestCounts[CorrectionStatus::Rejected->value] ?? 0);
 
         $today = now()->toDateString();
-        $todayAttendance = Attendance::forSchool($schoolId)
+        $todayCounts = Attendance::forSchool($schoolId)
             ->whereIn('class_id', $assignedClassIds)
             ->whereDate('attendance_date', $today)
-            ->get();
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
 
         $todayBreakdown = [
-            'Present' => $todayAttendance->where('status', AttendanceStatus::Present)->count(),
-            'Absent' => $todayAttendance->where('status', AttendanceStatus::Absent)->count(),
-            'Late' => $todayAttendance->where('status', AttendanceStatus::Late)->count(),
+            'Present' => (int) ($todayCounts[AttendanceStatus::Present->value] ?? 0),
+            'Absent' => (int) ($todayCounts[AttendanceStatus::Absent->value] ?? 0),
+            'Late' => (int) ($todayCounts[AttendanceStatus::Late->value] ?? 0),
         ];
+
+        $overallCounts = Attendance::forSchool($schoolId)
+            ->whereIn('class_id', $assignedClassIds)
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
 
         $overallBreakdown = [
-            'Present' => Attendance::forSchool($schoolId)->whereIn('class_id', $assignedClassIds)->where('status', AttendanceStatus::Present)->count(),
-            'Absent' => Attendance::forSchool($schoolId)->whereIn('class_id', $assignedClassIds)->where('status', AttendanceStatus::Absent)->count(),
-            'Late' => Attendance::forSchool($schoolId)->whereIn('class_id', $assignedClassIds)->where('status', AttendanceStatus::Late)->count(),
+            'Present' => (int) ($overallCounts[AttendanceStatus::Present->value] ?? 0),
+            'Absent' => (int) ($overallCounts[AttendanceStatus::Absent->value] ?? 0),
+            'Late' => (int) ($overallCounts[AttendanceStatus::Late->value] ?? 0),
         ];
 
-        $recentRequests = (clone $requestBase)
+        $totalAttendanceRecords = $overallBreakdown['Present'] + $overallBreakdown['Absent'] + $overallBreakdown['Late'];
+
+        $recentRequests = CorrectionRequest::forSchool($schoolId)
+            ->where('teacher_id', $teacher->id)
             ->with(['student', 'schoolClass', 'attendance', 'decider'])
             ->latest('requested_at')
             ->limit(6)
